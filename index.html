@@ -42,6 +42,64 @@ body {
   overflow-x: hidden;
 }
 
+@property --beam-angle {
+  syntax: "<angle>";
+  initial-value: 0deg;
+  inherits: false;
+}
+
+@keyframes beamSpin {
+  to {
+    --beam-angle: 360deg;
+  }
+}
+
+/* 底层深冬极光微晕（Aurora Background 轻量版） */
+.aurora-bg {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.aurora-ribbon {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(68px);
+  will-change: transform, opacity;
+}
+
+.aurora-ribbon-a {
+  top: -18%;
+  left: -14%;
+  width: 92vw;
+  max-width: 540px;
+  height: 52vh;
+  background: radial-gradient(ellipse at center, rgba(42, 118, 92, 0.26) 0%, rgba(28, 86, 72, 0.12) 48%, rgba(20, 48, 40, 0) 74%);
+  animation: auroraDriftA 18s ease-in-out infinite alternate;
+}
+
+.aurora-ribbon-b {
+  bottom: -14%;
+  right: -16%;
+  width: 86vw;
+  max-width: 500px;
+  height: 48vh;
+  background: radial-gradient(ellipse at center, rgba(242, 196, 109, 0.14) 0%, rgba(176, 68, 66, 0.08) 46%, rgba(16, 36, 30, 0) 74%);
+  animation: auroraDriftB 22s ease-in-out infinite alternate;
+}
+
+@keyframes auroraDriftA {
+  0% { transform: translate(0, 0) scale(1); opacity: 0.72; }
+  100% { transform: translate(12%, 8%) scale(1.12); opacity: 1; }
+}
+
+@keyframes auroraDriftB {
+  0% { transform: translate(0, 0) scale(1.06); opacity: 0.65; }
+  100% { transform: translate(-10%, -9%) scale(0.96); opacity: 0.96; }
+}
+
 #fxCanvas {
   position: fixed;
   inset: 0;
@@ -212,30 +270,66 @@ body {
   margin: 0;
   font-size: 20px;
   font-weight: 600;
-  line-height: 1.6;
+  line-height: 1.65;
   color: var(--cream);
   letter-spacing: 0.06em;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
 }
 
 .intro-sender {
   color: var(--gold-soft);
   font-weight: 700;
+  font-size: 22px;
+  letter-spacing: 0.08em;
 }
 
+.intro-verb {
+  font-size: 18.5px;
+}
+
+/* 暖金流光边框（Libraries.dev Border Beam 轻量实现） */
 .intro-cue {
+  position: relative;
   margin: 26px 0 0;
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  padding: 8px 20px;
+  padding: 9px 22px;
   border-radius: 999px;
-  border: 1px solid rgba(242, 196, 109, 0.34);
-  background: rgba(242, 196, 109, 0.09);
+  border: 1px solid rgba(242, 196, 109, 0.28);
+  background: rgba(16, 36, 30, 0.56);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
   font-family: var(--font-sans);
   font-size: 13px;
   color: var(--gold-soft);
   letter-spacing: 0.14em;
-  animation: cueBreathe 2.6s ease-in-out infinite;
+  animation: cueBreathe 2.8s ease-in-out infinite;
+}
+
+.border-beam::before {
+  content: "";
+  position: absolute;
+  inset: -1.5px;
+  border-radius: inherit;
+  padding: 1.5px;
+  background: conic-gradient(
+    from var(--beam-angle),
+    rgba(242, 196, 109, 0.05) 0deg,
+    rgba(242, 196, 109, 0.05) 265deg,
+    rgba(255, 232, 184, 0.92) 318deg,
+    rgba(242, 196, 109, 0.98) 338deg,
+    rgba(242, 196, 109, 0.05) 360deg
+  );
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  mask-composite: exclude;
+  animation: beamSpin 4.4s linear infinite;
+  pointer-events: none;
 }
 
 .intro-cue-dot {
@@ -323,6 +417,18 @@ body {
   flex-direction: column;
   align-items: center;
   margin-top: 6px;
+  perspective: 1000px;
+}
+
+/* 3D 微倾外层容器（不影响信封内部翻盖动画） */
+.envelope-tilt {
+  transform: rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg));
+  transition: transform 0.24s ease-out;
+  transform-style: preserve-3d;
+}
+
+.envelope-tilt.is-resting {
+  transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .envelope-box {
@@ -413,6 +519,33 @@ body {
   padding: 18px 22px 18px;
   color: var(--ink);
   pointer-events: none;
+  overflow: hidden;
+}
+
+/* 柔金镜面反光层（Specular Sheen） */
+.card-sheen {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: var(--sheen-o, 0);
+  background: radial-gradient(
+    240px circle at var(--sheen-x, 50%) var(--sheen-y, 35%),
+    rgba(255, 248, 224, 0.42) 0%,
+    rgba(242, 196, 109, 0.14) 38%,
+    rgba(255, 248, 224, 0) 70%
+  );
+  transition: opacity 0.35s ease;
+}
+
+.letter-sheen {
+  z-index: 2;
+  background: radial-gradient(
+    280px circle at var(--sheen-x, 50%) var(--sheen-y, 30%),
+    rgba(255, 246, 218, 0.34) 0%,
+    rgba(242, 196, 109, 0.11) 40%,
+    rgba(255, 246, 218, 0) 72%
+  );
 }
 
 .envelope-flap {
@@ -510,6 +643,29 @@ body {
   display: block;
 }
 
+/* 液态金箔斜扫反光（Metal FX 质感） */
+.wax-metal-sweep {
+  animation: metalSweep 3.8s ease-in-out infinite;
+}
+
+@keyframes metalSweep {
+  0%, 42% {
+    transform: translateX(0px);
+    opacity: 0;
+  }
+  52% {
+    opacity: 1;
+  }
+  78% {
+    transform: translateX(175px);
+    opacity: 0.95;
+  }
+  84%, 100% {
+    transform: translateX(175px);
+    opacity: 0;
+  }
+}
+
 @keyframes sealBreathe {
   0%, 100% {
     transform: translate(-50%, -50%) scale(1);
@@ -537,6 +693,11 @@ body {
   padding: 26px 0 34px;
 }
 
+.letter-tilt-stage {
+  width: 100%;
+  perspective: 1100px;
+}
+
 .letter-card {
   position: relative;
   width: 100%;
@@ -552,7 +713,7 @@ body {
       transparent 28px
     ),
     radial-gradient(circle at 20% 10%, #fffdf8 0%, var(--cream) 55%, #f4e6ce 100%);
-  border: 1px solid rgba(212, 169, 94, 0.48);
+  border: 1px solid rgba(212, 169, 94, 0.45);
   box-shadow: 0 24px 54px rgba(0, 0, 0, 0.48), inset 0 0 0 5px rgba(242, 196, 109, 0.12);
   opacity: 0;
   transform: translateY(22px) scale(0.98);
@@ -561,7 +722,35 @@ body {
 
 .letter-card.is-visible {
   opacity: 1;
-  transform: translateY(0) scale(1);
+  transform: rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg)) translateY(0) scale(1);
+}
+
+.letter-card.is-tilting {
+  transition: opacity 0.55s ease, transform 0.2s ease-out;
+}
+
+/* 奶油信纸外缘慢速暖金流光边框 */
+.border-beam-card::before {
+  content: "";
+  position: absolute;
+  inset: -1.5px;
+  border-radius: inherit;
+  padding: 1.8px;
+  background: conic-gradient(
+    from var(--beam-angle),
+    rgba(242, 196, 109, 0.04) 0deg,
+    rgba(242, 196, 109, 0.04) 268deg,
+    rgba(255, 232, 178, 0.92) 322deg,
+    rgba(242, 196, 109, 0.98) 342deg,
+    rgba(242, 196, 109, 0.04) 360deg
+  );
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  mask-composite: exclude;
+  animation: beamSpin 7.6s linear infinite;
+  pointer-events: none;
+  z-index: 3;
 }
 
 .letter-holly {
@@ -578,19 +767,22 @@ body {
   margin-bottom: 10px;
 }
 
+/* 晨雾柔焦渐显（React Bits BlurText 风格） */
 .letter-title {
   margin: 0 0 18px;
   font-size: 25px;
   color: #312116;
   letter-spacing: 0.08em;
   opacity: 0;
-  transform: translateY(10px);
-  transition: opacity 0.5s ease, transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+  transform: translateY(12px) scale(0.985);
+  filter: blur(6px);
+  transition: opacity 0.68s ease, transform 0.68s cubic-bezier(0.22, 1, 0.36, 1), filter 0.68s ease;
 }
 
 .letter-title.is-shown {
   opacity: 1;
-  transform: translateY(0);
+  transform: translateY(0) scale(1);
+  filter: blur(0px);
 }
 
 .letter-body {
@@ -602,13 +794,15 @@ body {
 .letter-line {
   margin: 0 0 4px;
   opacity: 0;
-  transform: translateY(10px);
-  transition: opacity 0.5s ease, transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+  transform: translateY(12px) scale(0.985);
+  filter: blur(5.5px);
+  transition: opacity 0.68s ease, transform 0.68s cubic-bezier(0.22, 1, 0.36, 1), filter 0.68s ease;
 }
 
 .letter-line.is-shown {
   opacity: 1;
-  transform: translateY(0);
+  transform: translateY(0) scale(1);
+  filter: blur(0px);
 }
 
 .letter-footer {
@@ -687,17 +881,22 @@ body {
   width: min(94vw, 420px, 46dvh);
   aspect-ratio: 3 / 4;
   overflow: hidden;
-  opacity: 0;
-  transform: scale(0.97);
-  transition: opacity 0.8s ease, transform 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+  opacity: 1;
+  animation: treeEnter 0.68s cubic-bezier(0.22, 1, 0.36, 1) both;
   /* 柔和边缘羽化：半轴严格 <= 49%，在碰到方框边前完全淡出至透明 */
   -webkit-mask-image: radial-gradient(ellipse 49% 49% at 50% 50%, #000 56%, rgba(0, 0, 0, 0.6) 78%, rgba(0, 0, 0, 0) 100%);
   mask-image: radial-gradient(ellipse 49% 49% at 50% 50%, #000 56%, rgba(0, 0, 0, 0.6) 78%, rgba(0, 0, 0, 0) 100%);
 }
 
-.tree-frame.is-visible {
-  opacity: 1;
-  transform: scale(1);
+@keyframes treeEnter {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
 }
 
 .tree-img {
@@ -816,13 +1015,40 @@ body {
 }
 
 .tree-lights-layer,
+.tree-ripples-layer,
 .tree-ornaments-layer {
   position: absolute;
   inset: 0;
 }
 
-.tree-lights-layer {
+.tree-lights-layer,
+.tree-ripples-layer {
   pointer-events: none;
+}
+
+/* 轻触树身指尖暖金光波涟漪 */
+.tree-ripple {
+  position: absolute;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  transform: translate(-50%, -50%) scale(0.4);
+  border: 1.5px solid rgba(255, 232, 180, 0.85);
+  background: radial-gradient(circle, rgba(255, 232, 180, 0.28) 0%, rgba(242, 196, 109, 0.06) 55%, rgba(242, 196, 109, 0) 75%);
+  box-shadow: 0 0 14px rgba(255, 226, 176, 0.45);
+  pointer-events: none;
+  animation: treeRippleOut 0.85s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes treeRippleOut {
+  0% {
+    opacity: 0.95;
+    transform: translate(-50%, -50%) scale(0.45);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(4.6);
+  }
 }
 
 .tree-ornaments-layer {
@@ -1068,8 +1294,31 @@ body {
 }
 
 .blessing-card.is-finale {
-  border-color: rgba(242, 196, 109, 0.9);
-  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.58), 0 0 28px rgba(242, 196, 109, 0.25);
+  border-color: rgba(242, 196, 109, 0.65);
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.58), 0 0 28px rgba(242, 196, 109, 0.26);
+}
+
+/* 集齐 8 份祝福终极卡：流光金边 */
+.blessing-card.is-finale::before {
+  content: "";
+  position: absolute;
+  inset: -1.8px;
+  border-radius: inherit;
+  padding: 2px;
+  background: conic-gradient(
+    from var(--beam-angle),
+    rgba(242, 196, 109, 0.06) 0deg,
+    rgba(242, 196, 109, 0.06) 245deg,
+    rgba(255, 240, 196, 0.96) 315deg,
+    rgba(242, 196, 109, 1) 340deg,
+    rgba(242, 196, 109, 0.06) 360deg
+  );
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  mask-composite: exclude;
+  animation: beamSpin 4.6s linear infinite;
+  pointer-events: none;
 }
 
 .blessing-icon {
@@ -1126,6 +1375,11 @@ body {
 
 /* ==================== Reduced Motion ==================== */
 @media (prefers-reduced-motion: reduce) {
+  .aurora-ribbon,
+  .border-beam::before,
+  .border-beam-card::before,
+  .blessing-card.is-finale::before,
+  .wax-metal-sweep,
   .intro-envelope-wrap,
   .intro-halo,
   .intro-cue,
@@ -1139,6 +1393,16 @@ body {
   .tree-top-star-glow.is-flashing {
     animation: none !important;
     opacity: 1 !important;
+  }
+  .letter-title,
+  .letter-line {
+    filter: none !important;
+  }
+  .envelope-tilt,
+  .letter-card {
+    --tilt-x: 0deg;
+    --tilt-y: 0deg;
+    --sheen-o: 0;
   }
   .ornament-btn {
     opacity: 1;
@@ -1164,6 +1428,10 @@ body {
 </style>
 </head>
 <body>
+  <div class="aurora-bg" aria-hidden="true">
+    <div class="aurora-ribbon aurora-ribbon-a"></div>
+    <div class="aurora-ribbon aurora-ribbon-b"></div>
+  </div>
   <canvas id="fxCanvas" aria-hidden="true"></canvas>
 
   <button id="musicBtn" class="music-btn hidden" type="button" aria-label="切换背景音乐" aria-pressed="true">
@@ -1221,9 +1489,10 @@ body {
 
         <p class="intro-to" id="introToWrap">致 <span id="introRecipient">亲爱的你</span></p>
         <h1 class="intro-headline">
-          <span class="intro-sender" id="introSender">Nantian</span> 给你寄来了一封圣诞信
+          <span class="intro-sender" id="introSender">Nantian</span>
+          <span class="intro-verb">给你寄来了一封圣诞信</span>
         </h1>
-        <p class="intro-cue">
+        <p class="intro-cue border-beam">
           <span class="intro-cue-dot" aria-hidden="true"></span>
           轻触查看
         </p>
@@ -1330,6 +1599,7 @@ body {
       </div>
 
       <div class="envelope-stage">
+        <div id="envelopeTilt" class="envelope-tilt">
         <div id="envelopeBox" class="envelope-box">
           <div class="envelope-shadow"></div>
           <div class="envelope-back"></div>
@@ -1339,6 +1609,7 @@ body {
             <div class="letter-peek-line short"></div>
           </div>
           <div class="envelope-front">
+            <div class="card-sheen envelope-sheen" aria-hidden="true"></div>
             <div class="envelope-to">致 <span id="envelopeRecipient">亲爱的你</span></div>
             <div class="envelope-from" id="envelopeSender">—— Nantian</div>
           </div>
@@ -1350,29 +1621,45 @@ body {
           <button id="waxSealBtn" class="wax-seal" type="button" aria-label="点击火漆印章拆开圣诞信">
             <svg viewBox="0 0 80 80" class="wax-svg" aria-hidden="true">
               <defs>
-                <radialGradient id="waxGrad" cx="38%" cy="32%" r="68%">
-                  <stop offset="0%" stop-color="#c94446"></stop>
-                  <stop offset="55%" stop-color="#9e2a2b"></stop>
-                  <stop offset="100%" stop-color="#681618"></stop>
+                <radialGradient id="waxGrad" cx="36%" cy="30%" r="70%">
+                  <stop offset="0%" stop-color="#d85052"></stop>
+                  <stop offset="52%" stop-color="#9e2a2b"></stop>
+                  <stop offset="100%" stop-color="#611315"></stop>
                 </radialGradient>
+                <linearGradient id="metalSheenGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#ffe7b5" stop-opacity="0"></stop>
+                  <stop offset="42%" stop-color="#ffe7b5" stop-opacity="0"></stop>
+                  <stop offset="50%" stop-color="#fff8e2" stop-opacity="0.72"></stop>
+                  <stop offset="58%" stop-color="#f2c46d" stop-opacity="0"></stop>
+                  <stop offset="100%" stop-color="#ffe7b5" stop-opacity="0"></stop>
+                </linearGradient>
+                <clipPath id="waxClip">
+                  <path d="M40 5 C48 4 54 9 60 11 C67 13 72 19 73 26 C75 33 77 40 74 47 C72 54 68 61 62 66 C56 71 48 75 40 74 C32 75 24 71 18 66 C12 61 8 54 6 47 C3 40 5 33 7 26 C8 19 13 13 20 11 C26 9 32 4 40 5 Z"></path>
+                </clipPath>
               </defs>
               <path
                 d="M40 5 C48 4 54 9 60 11 C67 13 72 19 73 26 C75 33 77 40 74 47 C72 54 68 61 62 66 C56 71 48 75 40 74 C32 75 24 71 18 66 C12 61 8 54 6 47 C3 40 5 33 7 26 C8 19 13 13 20 11 C26 9 32 4 40 5 Z"
                 fill="url(#waxGrad)"
-                stroke="#d69c46"
-                stroke-width="1.4"
+                stroke="#e3ad56"
+                stroke-width="1.6"
               ></path>
-              <circle cx="40" cy="40" r="23" fill="none" stroke="#f2c46d" stroke-opacity="0.72" stroke-width="1.2"></circle>
-              <!-- 雪花压纹 -->
-              <g stroke="#f7d996" stroke-width="1.8" stroke-linecap="round">
+              <circle cx="40" cy="40" r="23.5" fill="none" stroke="#f7d996" stroke-opacity="0.78" stroke-width="1.25"></circle>
+              <circle cx="40" cy="40" r="20.5" fill="none" stroke="#611315" stroke-opacity="0.35" stroke-width="1"></circle>
+              <!-- 雪花浮雕压纹 -->
+              <g stroke="#fae0a4" stroke-width="1.85" stroke-linecap="round">
                 <line x1="40" y1="26" x2="40" y2="54"></line>
                 <line x1="27.8" y1="33" x2="52.2" y2="47"></line>
                 <line x1="52.2" y1="33" x2="27.8" y2="47"></line>
                 <polyline points="36.5,29.5 40,33 43.5,29.5" fill="none"></polyline>
                 <polyline points="36.5,50.5 40,47 43.5,50.5" fill="none"></polyline>
               </g>
+              <!-- 液态金箔扫光（Metal FX 质感） -->
+              <g clip-path="url(#waxClip)">
+                <rect class="wax-metal-sweep" x="-80" y="-10" width="90" height="100" fill="url(#metalSheenGrad)"></rect>
+              </g>
             </svg>
           </button>
+        </div>
         </div>
 
         <p id="sealHint" class="seal-hint">轻触火漆，拆开你的圣诞信</p>
@@ -1381,7 +1668,9 @@ body {
 
     <!-- 场景 2：奶油信纸读信 -->
     <section id="sceneLetter" class="scene hidden" aria-label="圣诞祝福信">
-      <article class="letter-card" id="letterCard">
+      <div class="letter-tilt-stage">
+      <article class="letter-card border-beam-card" id="letterCard">
+        <div class="card-sheen letter-sheen" aria-hidden="true"></div>
         <div class="letter-holly" aria-hidden="true">
           <svg viewBox="0 0 64 40" width="52" height="32">
             <path d="M28 24 C20 18 12 20 8 14 C14 10 22 12 28 20 Z" fill="#2c5e43"></path>
@@ -1402,6 +1691,7 @@ body {
           <button id="toTreeBtn" class="btn-warm" type="button">去点亮圣诞树 ✨</button>
         </div>
       </article>
+      </div>
     </section>
 
     <!-- 场景 3：亲手点亮水彩暖光圣诞树与挂饰 -->
@@ -1415,6 +1705,7 @@ body {
             <span class="top-star-core" aria-hidden="true"></span>
           </button>
           <div class="tree-lights-layer" id="treeLightsLayer" aria-hidden="true"></div>
+          <div class="tree-ripples-layer" id="treeRipplesLayer" aria-hidden="true"></div>
           <div class="tree-ornaments-layer" id="treeOrnamentsLayer"></div>
         </div>
 
@@ -1928,6 +2219,7 @@ window.XMAS_CONFIG = {
   var sceneLetter = document.getElementById("sceneLetter");
   var sceneTree = document.getElementById("sceneTree");
 
+  var envelopeTilt = document.getElementById("envelopeTilt");
   var envelopeBox = document.getElementById("envelopeBox");
   var waxSealBtn = document.getElementById("waxSealBtn");
   var sealHint = document.getElementById("sealHint");
@@ -1941,6 +2233,45 @@ window.XMAS_CONFIG = {
   var introClicked = false;
   var envelopeOpened = false;
   var letterTimers = [];
+
+  // 3D 微倾与暖金镜面反光绑定（Aceternity 3D Card 质感）
+  function attachTiltSheen(targetEl, maxDeg, guardFn) {
+    if (!targetEl || reducedMotion) return;
+    function handleMove(clientX, clientY) {
+      if (guardFn && !guardFn()) return;
+      var r = targetEl.getBoundingClientRect();
+      if (!r.width || !r.height) return;
+      var nx = (clientX - r.left) / r.width;
+      var ny = (clientY - r.top) / r.height;
+      nx = Math.max(0, Math.min(1, nx));
+      ny = Math.max(0, Math.min(1, ny));
+      var rotY = (nx - 0.5) * 2 * maxDeg;
+      var rotX = (0.5 - ny) * 2 * maxDeg;
+      targetEl.classList.remove("is-resting");
+      targetEl.classList.add("is-tilting");
+      targetEl.style.setProperty("--tilt-x", rotX.toFixed(2) + "deg");
+      targetEl.style.setProperty("--tilt-y", rotY.toFixed(2) + "deg");
+      targetEl.style.setProperty("--sheen-x", (nx * 100).toFixed(1) + "%");
+      targetEl.style.setProperty("--sheen-y", (ny * 100).toFixed(1) + "%");
+      targetEl.style.setProperty("--sheen-o", "1");
+    }
+    function resetTilt() {
+      targetEl.classList.remove("is-tilting");
+      targetEl.classList.add("is-resting");
+      targetEl.style.setProperty("--tilt-x", "0deg");
+      targetEl.style.setProperty("--tilt-y", "0deg");
+      targetEl.style.setProperty("--sheen-o", "0");
+    }
+    targetEl.addEventListener("pointermove", function (e) {
+      handleMove(e.clientX, e.clientY);
+    });
+    targetEl.addEventListener("pointerleave", resetTilt);
+    targetEl.addEventListener("pointercancel", resetTilt);
+    targetEl.addEventListener("pointerup", resetTilt);
+  }
+
+  attachTiltSheen(envelopeTilt, 5, function () { return !envelopeOpened; });
+  attachTiltSheen(letterCard, 3.2, function () { return letterCard.classList.contains("is-visible"); });
 
   // 场景 0 -> 场景 1
   introOpenBtn.addEventListener("click", function () {
@@ -2040,7 +2371,13 @@ window.XMAS_CONFIG = {
       return;
     }
 
-    // 预备动作：按下缩到 0.92
+    // 预备动作：回正 3D 微倾并按下缩到 0.92
+    if (envelopeTilt) {
+      envelopeTilt.classList.add("is-resting");
+      envelopeTilt.style.setProperty("--tilt-x", "0deg");
+      envelopeTilt.style.setProperty("--tilt-y", "0deg");
+      envelopeTilt.style.setProperty("--sheen-o", "0");
+    }
     waxSealBtn.classList.add("is-pressed");
     sealHint.classList.add("is-hidden");
     sceneEnvelope.classList.add("is-opening");
@@ -2082,6 +2419,7 @@ window.XMAS_CONFIG = {
   var topStarGlow = document.getElementById("topStarGlow");
   var topStarBtn = document.getElementById("topStarBtn");
   var treeLightsLayer = document.getElementById("treeLightsLayer");
+  var treeRipplesLayer = document.getElementById("treeRipplesLayer");
   var treeOrnamentsLayer = document.getElementById("treeOrnamentsLayer");
   var treeTip = document.getElementById("treeTip");
 
@@ -2285,9 +2623,21 @@ window.XMAS_CONFIG = {
     spawnGoldCluster(clientX, clientY);
     playTouchChime();
 
-    // 找到离点击处最近的 3 颗灯珠并闪亮一下
+    // 在指尖落点荡开暖金光波涟漪
     var px = ((clientX - rect.left) / rect.width) * 100;
     var py = ((clientY - rect.top) / rect.height) * 100;
+    if (treeRipplesLayer && !reducedMotion) {
+      var ripple = document.createElement("span");
+      ripple.className = "tree-ripple";
+      ripple.style.left = px.toFixed(2) + "%";
+      ripple.style.top = py.toFixed(2) + "%";
+      treeRipplesLayer.appendChild(ripple);
+      setTimeout(function () {
+        if (ripple.parentNode) ripple.parentNode.removeChild(ripple);
+      }, 900);
+    }
+
+    // 找到离点击处最近的 3 颗灯珠并闪亮一下
     var nearest = fairyDotEls
       .map(function (d) {
         var dx = d.x - px;
@@ -2317,10 +2667,6 @@ window.XMAS_CONFIG = {
 
     prepareTreeDom();
     updateTreeTipText();
-
-    requestAnimationFrame(function () {
-      treeFrame.classList.add("is-visible");
-    });
   }
 
   toTreeBtn.addEventListener("click", showTreeScene);
